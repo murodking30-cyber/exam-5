@@ -1,0 +1,820 @@
+openapi: 3.0.3
+info:
+  title: Auth API
+  version: 1.0.0
+  description: OTP orqali ro'yxatdan o'tish, login, verify, logout, refresh va forgot password API hujjati
+
+servers:
+  - url: http://localhost:4001
+    description: Local server
+
+tags:
+  - name: Auth
+    description: Authentication endpoints
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserRegister:
+      type: object
+      required:
+        - username
+        - email
+        - password
+      properties:
+        username:
+          type: string
+          description: Foydalanuvchi ismi
+          example: Murod Muhammadov
+        email:
+          type: string
+          description: Foydalanuvchi emaili
+          example: murodking30@gmail.com
+        password:
+          type: string
+          description: Foydalanuvchi paroli
+          example: Murod07
+
+    UserVerify:
+      type: object
+      required:
+        - email
+        - code
+      properties:
+        email:
+          type: string
+          description: Ro'yxatdan o'tgan email
+          example: murodking30@gmail.com
+        code:
+          type: string
+          description: OTP kodi (emailga yuborilgan 6 raqamli kod)
+          example: "123456"
+
+    UserLogin:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          description: Ro'yxatdan o'tgan email
+          example: murodking30@gmail.com
+        password:
+          type: string
+          description: Ro'yxatdan o'tgan parol
+          example: Murod07
+
+paths:
+  /register:
+    post:
+      summary: Ro'yxatdan o'tish
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegister'
+      responses:
+        200:
+          description: "Ro'yxatdan o'tdingiz. Emailga yuborilgan OTPni tekshiring"
+        400:
+          description: "Foydalanuvchi allaqachon mavjud"
+        500:
+          description: "Email yuborishda xato yuz berdi"
+
+  /verify:
+    post:
+      summary: OTP bilan tasdiqlash
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserVerify'
+      responses:
+        200:
+          description: "Ro'yxatdan muvaffaqiyatli o'tdingiz, access token olindi"
+        401:
+          description: "OTP xato yoki muddati tugagan"
+        404:
+          description: "Foydalanuvchi topilmadi"
+
+  /login:
+    post:
+      summary: Login (OTP olish uchun)
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLogin'
+      responses:
+        200:
+          description: "Emailga OTP yuborildi"
+        401:
+          description: "Parol yoki OTP xato"
+
+  /logout:
+    get:
+      summary: Chiqish (logout)
+      tags:
+        - Auth
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: "Siz muvaffaqiyatli chiqdingiz"
+        401:
+          description: "Foydalanuvchi token yubormagan yoki noto'g'ri"
+
+  /refresh:
+    get:
+      summary: Access tokenni yangilash
+      tags:
+        - Auth
+      responses:
+        200:
+          description: "Yangi access token qaytarildi"
+
+
+
+
+  /get_all_brends:
+    get:
+      summary: Barcha brendlarni olish
+      tags:
+        - Brend
+      responses:
+        200:
+          description: Barcha brendlar ro'yxati muvaffaqiyatli olindi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id:
+                      type: string
+                      example: 665c2b3f1a2b3c4d5e6f7890
+                    brendName:
+                      type: string
+                      example: Adidas
+                    imageURL:
+                      type: string
+                      example: https://example.com/adidas.png
+
+  /get_one_brend/{id}:
+    get:
+      summary: Bitta brendni ID orqali olish
+      tags:
+        - Brend
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Brend ID si
+      responses:
+        200:
+          description: Brend muvaffaqiyatli topildi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  _id:
+                    type: string
+                    example: 665c2b3f1a2b3c4d5e6f7890
+                  brendName:
+                    type: string
+                    example: Nike
+                  imageURL:
+                    type: string
+                    example: https://example.com/nike.png
+        404:
+          description: Brend topilmadi
+
+  /search:
+    get:
+      summary: Brendni nomi bo‘yicha qidirish
+      tags:
+        - Brend
+      parameters:
+        - in: query
+          name: searchingValue
+          schema:
+            type: string
+          description: Qidirilayotgan brend nomi
+          example: ad
+      responses:
+        200:
+          description: Qidiruv natijalari
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id:
+                      type: string
+                      example: 665c2b3f1a2b3c4d5e6f7890
+                    brendName:
+                      type: string
+                      example: Adidas
+                    imageURL:
+                      type: string
+                      example: https://example.com/adidas.png
+
+  /profile/brends:
+    get:
+      summary: Admin yaratgan barcha brendlarni olish
+      tags:
+        - Admin Brend
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Adminning barcha brendlari muvaffaqiyatli olindi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id:
+                      type: string
+                      example: 665c2b3f1a2b3c4d5e6f7890
+                    brendName:
+                      type: string
+                      example: Nike
+                    imageURL:
+                      type: string
+                      example: https://example.com/nike.png
+
+  /profile/get_one_brend/{id}:
+    get:
+      summary: Admin yaratgan bitta brendni olish
+      tags:
+        - Admin Brend
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Brend ID
+      responses:
+        200:
+          description: Brend muvaffaqiyatli topildi
+        404:
+          description: Brend topilmadi
+
+  /profile/add_brend:
+    post:
+      summary: Yangi brend qo‘shish
+      tags:
+        - Admin Brend
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - brendName
+                - imageURL
+              properties:
+                brendName:
+                  type: string
+                  example: Adidas
+                imageURL:
+                  type: string
+                  example: https://example.com/adidas.png
+      responses:
+        201:
+          description: Brend muvaffaqiyatli yaratildi
+        400:
+          description: Brend allaqachon mavjud
+
+  /profile/update_brend/{id}:
+    put:
+      summary: Brendni yangilash
+      tags:
+        - Admin Brend
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Yangilanadigan brend ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                brendName:
+                  type: string
+                  example: Puma
+                imageURL:
+                  type: string
+                  example: https://example.com/puma.png
+      responses:
+        200:
+          description: Brend muvaffaqiyatli yangilandi
+        404:
+          description: Brend topilmadi
+
+  /profile/delete_brend/{id}:
+    delete:
+      summary: Brendni o‘chirish
+      tags:
+        - Admin Brend
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: O‘chiriladigan brend ID
+      responses:
+        200:
+          description: Brend muvaffaqiyatli o‘chirildi
+        404:
+          description: Brend topilmadi
+
+
+
+
+  /profile:
+    get:
+      summary: Admin profilini va yaratgan modellari ro'yxatini olish
+      tags:
+        - Admin Model
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Admin profili va modellari muvaffaqiyatli olindi
+
+  /profile/models:
+    get:
+      summary: Admin yaratgan barcha modellari
+      tags:
+        - Admin Model
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Admin modellari ro'yxati
+
+  /profile/get_one_model/{id}:
+    get:
+      summary: Bitta modelni olish
+      tags:
+        - Admin Model
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Model ID
+      responses:
+        200:
+          description: Model muvaffaqiyatli topildi
+        404:
+          description: Model topilmadi
+
+  /profile/add_model:
+    post:
+      summary: Yangi model qo‘shish
+      tags:
+        - Admin Model
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - brendInfo
+                - title
+                - motor
+                - year
+                - price
+                - insideImage
+                - outsideImage
+                - imageURL
+              properties:
+                brendInfo:
+                  type: string
+                  example: 665c2b3f1a2b3c4d5e6f7890
+                title:
+                  type: string
+                  example: Malibu 2
+                tanirovkasi:
+                  type: string
+                  example: Yo'q
+                motor:
+                  type: string
+                  example: 2.4
+                year:
+                  type: number
+                  example: 2023
+                color:
+                  type: string
+                  example: Oq
+                distance:
+                  type: number
+                  example: 20000
+                gearbook:
+                  type: string
+                  example: Avtomat
+                price:
+                  type: number
+                  example: 25000
+                description:
+                  type: string
+                  example: Juda yaxshi holatda
+                insideImage:
+                  type: string
+                  format: binary
+                outsideImage:
+                  type: string
+                  format: binary
+                imageURL:
+                  type: string
+                  format: binary
+      responses:
+        201:
+          description: Model muvaffaqiyatli qo'shildi
+        404:
+          description: Brend topilmadi
+
+  /profile/update_model/{id}:
+    put:
+      summary: Modelni yangilash
+      tags:
+        - Admin Model
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Yangilanadigan model ID
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                brendInfo:
+                  type: string
+                title:
+                  type: string
+                tanirovkasi:
+                  type: string
+                motor:
+                  type: string
+                year:
+                  type: number
+                color:
+                  type: string
+                distance:
+                  type: number
+                gearbook:
+                  type: string
+                price:
+                  type: number
+                description:
+                  type: string
+                insideImage:
+                  type: string
+                  format: binary
+                outsideImage:
+                  type: string
+                  format: binary
+                imageURL:
+                  type: string
+                  format: binary
+      responses:
+        200:
+          description: Model muvaffaqiyatli yangilandi
+        404:
+          description: Model topilmadi
+
+  /profile/delete_model/{id}:
+    delete:
+      summary: Modelni o‘chirish
+      tags:
+        - Admin Model
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: O‘chiriladigan model ID
+      responses:
+        200:
+          description: Model muvaffaqiyatli o‘chirildi
+        404:
+          description: Model topilmadi
+
+
+
+
+  /get_all_models:
+    get:
+      summary: Barcha modellarning qisqa ro'yxatini olish
+      tags:
+        - Model
+      responses:
+        200:
+          description: Modellar ro'yxati muvaffaqiyatli olindi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id:
+                      type: string
+                      example: 665c2b3f1a2b3c4d5e6f7890
+                    title:
+                      type: string
+                      example: Malibu 2
+                    price:
+                      type: number
+                      example: 25000
+                    imageURL:
+                      type: string
+                      example: https://example.com/malibu.png
+
+  /get_one_model/{id}:
+    get:
+      summary: Bitta modelni ID orqali olish
+      tags:
+        - Model
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Model ID
+      responses:
+        200:
+          description: Model muvaffaqiyatli topildi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  _id:
+                    type: string
+                    example: 665c2b3f1a2b3c4d5e6f7890
+                  title:
+                    type: string
+                    example: Malibu 2
+                  price:
+                    type: number
+                    example: 25000
+                  imageURL:
+                    type: string
+                    example: https://example.com/malibu.png
+                  brendInfo:
+                    type: object
+                    properties:
+                      brendName:
+                        type: string
+                        example: Chevrolet
+                      imageURL:
+                        type: string
+                        example: https://example.com/chevrolet.png
+        404:
+          description: Model topilmadi
+
+  /get_models_by_brend/{brendId}:
+    get:
+      summary: Brend bo‘yicha modellarning ro'yxatini olish
+      tags:
+        - Model
+      parameters:
+        - name: brendId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Brend ID
+      responses:
+        200:
+          description: Ushbu brendga tegishli modellarning ro'yxati
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id:
+                      type: string
+                      example: 665c2b3f1a2b3c4d5e6f7890
+                    title:
+                      type: string
+                      example: Malibu 2
+                    price:
+                      type: number
+                      example: 25000
+                    imageURL:
+                      type: string
+                      example: https://example.com/malibu.png
+
+
+
+
+
+
+
+  /profile:
+    get:
+      summary: Foydalanuvchi profil ma'lumotlarini olish
+      tags:
+        - Profile
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Profil ma'lumotlari muvaffaqiyatli olindi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Profile
+                  profile:
+                    type: object
+                    properties:
+                      firstName:
+                        type: string
+                        example: Murod
+                      lastName:
+                        type: string
+                        example: Muhammadov
+                      phone:
+                        type: string
+                        example: 998901234567
+                      avatarUrl:
+                        type: string
+                        example: http://localhost:4001/uploads/avatars/avatar.png
+
+    put:
+      summary: Profil ma'lumotlarini yangilash
+      tags:
+        - Profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  example: murodking30@gmail.com
+                firstName:
+                  type: string
+                  example: Murod
+                lastName:
+                  type: string
+                  example: Muhammadov
+                phone:
+                  type: string
+                  example: 998901234567
+      responses:
+        200:
+          description: Profil muvaffaqiyatli yangilandi
+        400:
+          description: Email noto‘g‘ri yoki kiritilmagan
+        404:
+          description: Foydalanuvchi topilmadi
+
+  /profile/avatar:
+    put:
+      summary: Profil avatarini yuklash
+      tags:
+        - Profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - avatar
+              properties:
+                avatar:
+                  type: string
+                  format: binary
+      responses:
+        200:
+          description: Profil rasmi muvaffaqiyatli yangilandi
+        400:
+          description: Rasm yuklanmagan
+        404:
+          description: Foydalanuvchi topilmadi
+
+
+
+  /profile/password:
+    put:
+      summary: Foydalanuvchi parolini o'zgartirish
+      tags:
+        - Profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - currentPassword
+                - newPassword
+                - confirmPassword
+              properties:
+                email:
+                  type: string
+                  example: murodking30@gmail.com
+                currentPassword:
+                  type: string
+                  example: Murod07
+                newPassword:
+                  type: string
+                  example: Murod123
+                confirmPassword:
+                  type: string
+                  example: Murod123
+      responses:
+        200:
+          description: Parol muvaffaqiyatli o'zgartirildi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Password changed
+        400:
+          description: Ma'lumotlar noto‘g‘ri yoki to‘liq emas
+        404:
+          description: Foydalanuvchi topilmadi

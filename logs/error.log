@@ -1,0 +1,50 @@
+2026-03-11 09:57:26 [error]: TokenExpiredError: jwt expired
+    at D:\backend\5-oy\exem\node_modules\jsonwebtoken\verify.js:190:21
+    at getSecret (D:\backend\5-oy\exem\node_modules\jsonwebtoken\verify.js:97:14)
+    at module.exports [as verify] (D:\backend\5-oy\exem\node_modules\jsonwebtoken\verify.js:101:10)
+    at module.exports (D:\backend\5-oy\exem\middleware\authorization.js:19:22)
+    at Layer.handleRequest (D:\backend\5-oy\exem\node_modules\router\lib\layer.js:152:17)
+    at next (D:\backend\5-oy\exem\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\backend\5-oy\exem\node_modules\router\lib\route.js:117:3)
+    at handle (D:\backend\5-oy\exem\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (D:\backend\5-oy\exem\node_modules\router\lib\layer.js:152:17)
+    at D:\backend\5-oy\exem\node_modules\router\index.js:295:15 {"method":"POST","url":"/admin/profile/add_model","params":{},"query":{},"user":null}
+2026-03-11 10:49:16 [error]: Error: User already exsist
+    at CustomErrorhandler.BadRequest (C:\Users\User\Desktop\5-oy_exem-main\error\custom-error.handler.js:12:12)
+    at Register (C:\Users\User\Desktop\5-oy_exem-main\controller\auth.controller.js:15:32)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {"method":"POST","url":"/register","body":{"username":"Murod Muhammadov","email":"murodking30@gmail.com","password":"Murod07"},"params":{},"query":{},"user":null}
+2026-03-11 10:50:02 [error]: Error: Wrong opt
+    at CustomErrorhandler.UnAuthorized (C:\Users\User\Desktop\5-oy_exem-main\error\custom-error.handler.js:15:12)
+    at Login (C:\Users\User\Desktop\5-oy_exem-main\controller\auth.controller.js:120:34) {"method":"POST","url":"/login","body":{"email":"murodking30@gmail.com","password":"Murod07"},"params":{},"query":{},"user":null}
+2026-03-11 10:50:40 [error]: Error: Otp exspired
+    at CustomErrorhandler.UnAuthorized (C:\Users\User\Desktop\5-oy_exem-main\error\custom-error.handler.js:15:12)
+    at Verify (C:\Users\User\Desktop\5-oy_exem-main\controller\auth.controller.js:54:32)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {"method":"POST","url":"/verify","body":{"email":"murodking30@gmail.com","code":"123456"},"params":{},"query":{},"user":null}
+2026-03-11 10:51:09 [error]: Error: Refresh token not found
+    at CustomErrorhandler.UnAuthorized (C:\Users\User\Desktop\5-oy_exem-main\error\custom-error.handler.js:15:12)
+    at module.exports (C:\Users\User\Desktop\5-oy_exem-main\middleware\refresh_token.js:11:32)
+    at Layer.handleRequest (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\lib\layer.js:152:17)
+    at next (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\lib\route.js:117:3)
+    at handle (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\lib\layer.js:152:17)
+    at C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\index.js:295:15
+    at processParams (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\index.js:582:12)
+    at next (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\index.js:291:5) {"method":"GET","url":"/refresh","params":{},"query":{},"user":null}
+2026-03-11 10:55:03 [error]: Error: Bearer token not found
+    at CustomErrorhandler.UnAuthorized (C:\Users\User\Desktop\5-oy_exem-main\error\custom-error.handler.js:15:12)
+    at module.exports (C:\Users\User\Desktop\5-oy_exem-main\middleware\authorization.js:9:32)
+    at Layer.handleRequest (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\lib\layer.js:152:17)
+    at next (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\lib\route.js:117:3)
+    at handle (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\lib\layer.js:152:17)
+    at C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\index.js:295:15
+    at processParams (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\index.js:582:12)
+    at next (C:\Users\User\Desktop\5-oy_exem-main\node_modules\router\index.js:291:5) {"method":"GET","url":"/logout","params":{},"query":{},"user":null}
+2026-03-11 10:55:28 [error]: Error: Wrong opt
+    at CustomErrorhandler.UnAuthorized (C:\Users\User\Desktop\5-oy_exem-main\error\custom-error.handler.js:15:12)
+    at Login (C:\Users\User\Desktop\5-oy_exem-main\controller\auth.controller.js:120:34) {"method":"POST","url":"/login","body":{"email":"murodking30@gmail.com","password":"Murod07"},"params":{},"query":{},"user":null}
+2026-03-11 10:56:13 [error]: Error: Wrong opt
+    at CustomErrorhandler.UnAuthorized (C:\Users\User\Desktop\5-oy_exem-main\error\custom-error.handler.js:15:12)
+    at Login (C:\Users\User\Desktop\5-oy_exem-main\controller\auth.controller.js:120:34) {"method":"POST","url":"/login","body":{"email":"murodking30@gmail.com","password":"Murod07"},"params":{},"query":{},"user":null}
